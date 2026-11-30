@@ -42,6 +42,4 @@ create and manage the root A record (unproxied, flint's own Let's Encrypt certif
 `www.io27.com` 301-redirects to the same path on io27.com. That's a separate tiny worker, `io27-www`, in `www/`
 (deploy it with `cd www && flint deploy`), so the main site keeps serving its files without running code.
 
-Still to do, if wanted:
-
-- The old Pages project `io27` still exists and serves the Astro site at https://io27.pages.dev. Delete it (and archive `~/code/io27`) once you're happy
+The old Pages project `io27` (io27.pages.dev) was deleted on 2026-11-29. The Astro source is still in `~/code/io27` and on GitHub at jeffbaumes/io27.
