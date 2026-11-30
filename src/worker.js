@@ -6,7 +6,7 @@
 import { KNOWLEDGE } from './knowledge.js';
 
 const MODEL = 'gpt-6-luna';
-const PER_VISITOR_DAILY = 40;     // questions per IP address per day
+const PER_VISITOR_DAILY = 150;    // questions per IP address per day
 const SITE_DAILY = 1500;          // questions for the whole site per day
 const MAX_MESSAGES = 24;          // conversation turns sent back to the model
 const MAX_MESSAGE_CHARS = 2000;

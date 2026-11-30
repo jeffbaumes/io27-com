@@ -11,7 +11,7 @@ as the worker `io27`. Testing at https://io27.flintapp.anb.codes. The old Astro 
 - `content/github/`: repo metadata and READMEs. Refresh with `npm run repos` (uses the `gh` CLI), then commit
 - `scripts/build.mjs`: renders every page into `dist/`, bundles `site/app.js`, and writes `src/knowledge.js` (the chat's reference text). flint runs it before every dev build and deploy
 - `site/`: `styles.css` (grays only, light and dark), `app.js` (theme, sidebar, in-page navigation, chat), `islands/` (Preact widgets used in posts), `static/` (favicons)
-- `src/worker.js`: `POST /api/chat`. Streams `gpt-6-luna` answers grounded in `src/knowledge.js`. Answers only questions about Jeff, his projects and posts (anything else gets a fixed refusal). Answers are kept short: the prompt asks for 80 words, and the worker ends the stream at the first sentence end after 90 words (hard stop at 130). Limits: 40 questions per visitor and 1,500 for the whole site per day (D1 table `chat_usage`)
+- `src/worker.js`: `POST /api/chat`. Streams `gpt-6-luna` answers grounded in `src/knowledge.js`. Answers only questions about Jeff, his projects and posts (anything else gets a fixed refusal). Answers are kept short: the prompt asks for 80 words, and the worker ends the stream at the first sentence end after 90 words (hard stop at 130). Limits: 150 questions per visitor and 1,500 for the whole site per day (D1 table `chat_usage`)
 
 Icons are Heroicons (outline), inlined at build time. The font is Inter, self-hosted.
 

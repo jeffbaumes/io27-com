@@ -444,3 +444,9 @@ html { scroll-padding-top: calc(var(--tb-h) + 12px); }
 .fn-row .delta { color: var(--muted); }
 .fn-row.out { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
 .btn-icon { display: contents; }
+
+/* Optical alignment: centered in their row, icons sit about 1.5px below the middle of the capital letters
+   (measured in rendered pixels), so icons next to text move up a pixel. Icon-only buttons stay centered. */
+.icon { translate: 0 -1px; }
+.meta .icon { translate: 0 -2px; } /* 16px icons beside 14px text need one more */
+.icon-btn .icon, .send-btn .icon, .row-icon .icon, .chat-empty-icon .icon, .empty > .icon { translate: none; }
