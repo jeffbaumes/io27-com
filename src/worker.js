@@ -84,7 +84,7 @@ async function chat(request, env) {
       model: MODEL,
       reasoning_effort: 'none',
       stream: true,
-      max_completion_tokens: 220, // backstop for the 80-word limit in the prompt
+      max_completion_tokens: 260, // enough to reach the word cap below before the model is cut off
       messages: [
         { role: 'system', content: SYSTEM },
         ...messages.map((m) => ({
@@ -99,9 +99,13 @@ async function chat(request, env) {
     return json({ error: 'The chat is having trouble right now. Please try again in a bit.' }, 502);
   }
 
-  // OpenAI streams server-sent events; pass along just the text.
+  // OpenAI streams server-sent events; pass along just the text. The prompt asks for at most 80 words, but a
+  // visitor who insists ("at least 500 words") can still talk the model past it, so the length is enforced
+  // here too: past SOFT_WORDS the answer stops at the end of the current sentence, and at HARD_WORDS it stops
+  // regardless, with an ellipsis.
+  const SOFT_WORDS = 90, HARD_WORDS = 130;
   const decoder = new TextDecoder(), encoder = new TextEncoder();
-  let buffer = '';
+  let buffer = '', words = 0, prevSpace = true;
   const toText = new TransformStream({
     transform(chunk, out) {
       buffer += decoder.decode(chunk, { stream: true });
@@ -111,10 +115,22 @@ async function chat(request, env) {
         if (!line.startsWith('data:')) continue;
         const data = line.slice(5).trim();
         if (!data || data === '[DONE]') continue;
-        try {
-          const text = JSON.parse(data).choices?.[0]?.delta?.content;
-          if (text) out.enqueue(encoder.encode(text));
-        } catch { /* partial or non-JSON line */ }
+        let text;
+        try { text = JSON.parse(data).choices?.[0]?.delta?.content; } catch { continue; } // partial line
+        if (!text) continue;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i], space = /\s/.test(ch);
+          if (!space && prevSpace) words++;
+          prevSpace = space;
+          const sentenceEnd = /[.!?)]/.test(ch) && (text[i + 1] === undefined || /\s/.test(text[i + 1]));
+          if ((words >= SOFT_WORDS && (sentenceEnd || ch === '\n')) || words > HARD_WORDS) {
+            const kept = text.slice(0, words > HARD_WORDS ? i : i + 1);
+            out.enqueue(encoder.encode(words > HARD_WORDS ? `${kept.trimEnd()}…` : kept));
+            out.terminate();
+            return;
+          }
+        }
+        out.enqueue(encoder.encode(text));
       }
     },
   });
