@@ -149,16 +149,16 @@ function sidebar() {
   </nav>
   <div class="sb-scroll">
     <details class="sb-group" data-group="posts" open>
-      <summary>${icon('pencil', 14)}<span>Posts</span>${icon('chevron-down', 14, 'chev')}</summary>
+      <summary>${icon('pencil', 14)}<span>Posts</span>${icon('chevron-down', 12, 'chev')}</summary>
       ${posts.map((p) => item(p.path, p.title)).join('')}
     </details>
     ${groups.map((g) => `
     <details class="sb-group" data-group="${g.slug}" open>
-      <summary>${icon(g.icon, 14)}<span>${esc(g.name)}</span>${icon('chevron-down', 14, 'chev')}</summary>
+      <summary>${icon(g.icon, 14)}<span>${esc(g.name)}</span>${icon('chevron-down', 12, 'chev')}</summary>
       ${g.items.map((p) => item(p.path, p.title)).join('')}
     </details>`).join('')}
     <details class="sb-group" data-group="elsewhere" open>
-      <summary>${icon('globe-alt', 14)}<span>Elsewhere</span>${icon('chevron-down', 14, 'chev')}</summary>
+      <summary>${icon('globe-alt', 14)}<span>Elsewhere</span>${icon('chevron-down', 12, 'chev')}</summary>
       ${SITE.links.map((l) => `<a class="sb-item" href="${l.href}" target="_blank" rel="noopener"><span class="sb-label">${esc(l.label)}</span>${icon('arrow-up-right', 14, 'ext')}</a>`).join('')}
     </details>
   </div>
