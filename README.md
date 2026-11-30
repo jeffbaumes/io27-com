@@ -1,0 +1,43 @@
+# io27.com
+
+Jeff Baumes's personal site: a static site with a sidebar, plus a chat for asking about Jeff. Hosted on flint
+as the worker `io27`. Testing at https://io27.flintapp.anb.codes. The old Astro site (`~/code/io27`) still serves io27.com from Cloudflare Pages.
+
+## Layout
+
+- `content/home.md`: the home page text
+- `content/posts/*.md`: blog posts (front matter: `title`, `description`, `date`, optional `draft: true`). `$$…$$` is math. An interactive widget is `<div data-island="water-sim" data-props='{…}'></div>`
+- `content/projects.json`: which sidebar group each GitHub repo goes in, repos to hide, description overrides, and non-GitHub projects. A new public repo that isn't listed shows up under "Other"
+- `content/github/`: repo metadata and READMEs. Refresh with `npm run repos` (uses the `gh` CLI), then commit
+- `scripts/build.mjs`: renders every page into `dist/`, bundles `site/app.js`, and writes `src/knowledge.js` (the chat's reference text). flint runs it before every dev build and deploy
+- `site/`: `styles.css` (grays only, light and dark), `app.js` (theme, sidebar, in-page navigation, chat), `islands/` (Preact widgets used in posts), `static/` (favicons)
+- `src/worker.js`: `POST /api/chat`. Streams `gpt-6-luna` answers grounded in `src/knowledge.js`. Limits: 40 questions per visitor and 1,500 for the whole site per day (D1 table `chat_usage`)
+
+Icons are Heroicons (outline), inlined at build time. The font is Inter, self-hosted.
+
+## Develop and deploy
+
+```sh
+npm install
+npm run dev        # http://localhost:8827 (reads OPENAI_API_KEY from .dev.vars)
+npm run deploy     # flint deploy
+```
+
+The OpenAI key is the same one notesy uses. To change it: `flint workers secrets update OPENAI_API_KEY --worker io27`.
+
+## Moving over from the Astro site
+
+Done:
+
+- The home page intro, the 4 published posts, and the old projects list (its descriptions override GitHub's in `projects.json`). The Covid-19 Observable notebook is an "extra" project
+- `WaterSimulation.vue` and `InteractiveFunction.vue` are now Preact islands (`site/islands/`). The simulation code is unchanged. Drawing now uses pointer events, so it works with touch, and it scales correctly when the canvas is shown smaller than full size
+- Math in "Ode to 27" is rendered with KaTeX at build time
+- URLs are unchanged: `/`, `/blog`, `/blog/<slug>`, `/projects`, `/rss.xml`
+
+Left out on purpose: the Blogster sample drafts (style guides, syntax highlighting, external link example), Font Awesome, Tailwind, Vue, and the blue color theme. The favicons were recolored to near-black.
+
+To make this the real io27.com:
+
+1. Add `domains: ["io27.com", "www.io27.com"]` to `flint.config.ts` and deploy. Read flint's docs (`flint docs search domains`) for the DNS records it expects
+2. In Cloudflare DNS for io27.com, point the apex at flint instead of the Pages project (and add `www`, which has no record today). Then remove the custom domain from the Pages project
+3. Check `/`, `/blog/water-simulation` and `/rss.xml` on io27.com, then archive `~/code/io27`
