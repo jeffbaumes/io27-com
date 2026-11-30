@@ -39,7 +39,9 @@ io27.com moved to flint on 2026-11-29: the domain was removed from the Cloudflar
 `CNAME io27.com → io27.pages.dev` record deleted; `domains: ["io27.com"]` in `flint.config.ts` makes flint
 create and manage the root A record (unproxied, flint's own Let's Encrypt certificate).
 
+`www.io27.com` 301-redirects to the same path on io27.com. That's a separate tiny worker, `io27-www`, in `www/`
+(deploy it with `cd www && flint deploy`), so the main site keeps serving its files without running code.
+
 Still to do, if wanted:
 
 - The old Pages project `io27` still exists and serves the Astro site at https://io27.pages.dev. Delete it (and archive `~/code/io27`) once you're happy
-- `www.io27.com` has no DNS record. Adding it means a `www` route plus a redirect to `io27.com`
