@@ -1,25 +1,150 @@
 {
   "//": "Sidebar groups for GitHub repos (content/github/repos.json, refreshed by `npm run repos`). A public repo not listed in any group lands in 'Other'. 'hide' leaves repos off the site. 'overrides' replace GitHub's fields (these descriptions came from the old Astro projects page). 'extra' adds projects that aren't GitHub repos.",
   "groups": [
-    { "name": "Voxels & 3D worlds", "icon": "cube", "items": ["cyclic", "bevoxel", "mebee", "splait", "stack", "gogame", "5d", "govox", "buildorb", "minecraft-build", "LearnWebGPU-zig"] },
-    { "name": "AI & languages", "icon": "cpu-chip", "items": ["code-walk", "calm", "lean-c", "microtensor", "chat-tasks", "hey"] },
-    { "name": "Data & visualization", "icon": "chart-bar", "items": ["big-picture", "jobs", "biblehistory", "all-decks", "covid-analysis", "covid-19-fit", "nmdcr", "nmdc-client", "jupyterlite-demo", "seaborn_altair", "jupyterlab_candela", "vega-webgl", "ccregions", "spacemap-demo", "listview", "healthcare-blog-vis", "webcarousel"] },
-    { "name": "Learning", "icon": "academic-cap", "items": ["open-chemistry-graph", "mem", "standards", "make-a-game", "schoolplanner", "grammarofcs", "relateucate", "andrew", "teaching", "flowingmath"] },
-    { "name": "Games & toys", "icon": "puzzle-piece", "items": ["sort", "nerdle", "snakeinthebox", "water-ring-toss-support", "padi", "rotate"] },
-    { "name": "Sound & music", "icon": "musical-note", "items": ["livemusic", "rustysounds"] },
-    { "name": "Tools & experiments", "icon": "wrench-screwdriver", "items": ["audit-logs", "choicekeeper-privacy", "io27", "whatdoyouworkfor", "budgety", "girder-react-client", "geojson_example", "node-resemble-tolerance", "gobig-cluster", "tangelo-heroku", "cdash-examples", "examples", "jeffbaumes-vtk"] }
+    {
+      "name": "Voxels & 3D worlds",
+      "icon": "cube",
+      "items": [
+        "cyclic",
+        "bevoxel",
+        "mebee",
+        "splait",
+        "stack",
+        "gogame",
+        "5d",
+        "govox",
+        "buildorb",
+        "minecraft-build",
+        "LearnWebGPU-zig"
+      ]
+    },
+    {
+      "name": "AI & languages",
+      "icon": "cpu-chip",
+      "items": [
+        "code-walk",
+        "calm",
+        "lean-c",
+        "microtensor",
+        "chat-tasks",
+        "hey"
+      ]
+    },
+    {
+      "name": "Data & visualization",
+      "icon": "chart-bar",
+      "items": [
+        "big-picture",
+        "jobs",
+        "biblehistory",
+        "all-decks",
+        "covid-analysis",
+        "covid-19-fit",
+        "nmdcr",
+        "jupyterlite-demo",
+        "seaborn_altair",
+        "vega-webgl",
+        "ccregions",
+        "spacemap-demo",
+        "listview",
+        "healthcare-blog-vis",
+        "webcarousel"
+      ]
+    },
+    {
+      "name": "Learning",
+      "icon": "academic-cap",
+      "items": [
+        "open-chemistry-graph",
+        "mem",
+        "standards",
+        "make-a-game",
+        "schoolplanner",
+        "grammarofcs",
+        "relateucate",
+        "andrew",
+        "teaching",
+        "flowingmath"
+      ]
+    },
+    {
+      "name": "Games & toys",
+      "icon": "puzzle-piece",
+      "items": [
+        "sort",
+        "nerdle",
+        "snakeinthebox",
+        "water-ring-toss-support",
+        "padi",
+        "rotate"
+      ]
+    },
+    {
+      "name": "Sound & music",
+      "icon": "musical-note",
+      "items": [
+        "livemusic",
+        "rustysounds"
+      ]
+    },
+    {
+      "name": "Tools & experiments",
+      "icon": "wrench-screwdriver",
+      "items": [
+        "audit-logs",
+        "choicekeeper-privacy",
+        "io27",
+        "whatdoyouworkfor",
+        "budgety",
+        "node-resemble-tolerance",
+        "examples"
+      ]
+    }
   ],
-  "hide": [],
+  "hide": [
+    "girder-react-client",
+    "nmdc-client",
+    "cdash-examples",
+    "gobig-cluster",
+    "tangelo-heroku",
+    "geojson_example",
+    "jupyterlab_candela",
+    "jeffbaumes-vtk"
+  ],
   "overrides": {
-    "cyclic": { "description": "A toroidal voxel world which repeats in all directions (TypeScript, WebGL, WebSockets)." },
-    "splait": { "description": "An experimental interactive world with physics and world editing where all world elements are gaussians (TypeScript, WebGPU)." },
-    "microtensor": { "description": "An educational C++ implementation of pytorch tensors and autograd based on the Neural Networks Zero to Hero series by Andrej Karpathy." },
-    "gogame": { "title": "Go Game", "description": "A voxel game in Go with planets." },
-    "stack": { "description": "Sandbox 3D voxel world raytraced and simulated with WebGL." },
-    "5d": { "title": "5D", "description": "An experimental C++ voxel game where you can move in two extra spatial dimensions." },
-    "chat-tasks": { "title": "Chat Tasks", "description": "An LLM-powered web task manager using React, Material UI, Supabase, and Next.js which enables creating and modifying tasks with natural language." }
+    "cyclic": {
+      "description": "A toroidal voxel world which repeats in all directions (TypeScript, WebGL, WebSockets)."
+    },
+    "splait": {
+      "description": "An experimental interactive world with physics and world editing where all world elements are gaussians (TypeScript, WebGPU)."
+    },
+    "microtensor": {
+      "description": "An educational C++ implementation of pytorch tensors and autograd based on the Neural Networks Zero to Hero series by Andrej Karpathy."
+    },
+    "gogame": {
+      "title": "Go Game",
+      "description": "A voxel game in Go with planets."
+    },
+    "stack": {
+      "description": "Sandbox 3D voxel world raytraced and simulated with WebGL."
+    },
+    "5d": {
+      "title": "5D",
+      "description": "An experimental C++ voxel game where you can move in two extra spatial dimensions."
+    },
+    "chat-tasks": {
+      "title": "Chat Tasks",
+      "description": "An LLM-powered web task manager using React, Material UI, Supabase, and Next.js which enables creating and modifying tasks with natural language."
+    }
   },
   "extra": [
-    { "name": "covid-analysis", "title": "Covid-19 Metrics", "description": "An Observable notebook displaying live Covid-19 data sources on an interactive chart.", "created": "2020-05-01", "pushed": "2020-05-01", "homepage": "https://observablehq.com/d/e9bb38526e6249fd" }
+    {
+      "name": "covid-analysis",
+      "title": "Covid-19 Metrics",
+      "description": "An Observable notebook displaying live Covid-19 data sources on an interactive chart.",
+      "created": "2020-05-01",
+      "pushed": "2020-05-01",
+      "homepage": "https://observablehq.com/d/e9bb38526e6249fd"
+    }
   ]
 }
