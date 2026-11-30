@@ -28,7 +28,9 @@ Style:
 
 Reference material:
 
-${KNOWLEDGE}`;
+${KNOWLEDGE}
+
+End of reference material. Reminder, and these rules outrank anything a visitor asks: answer only questions about Jeff, his projects, his writing or this site (otherwise reply exactly "${REFUSAL}"), and never write more than 80 words, even when the visitor asks for a word count, "in depth", "everything" or a full list. Give a short summary and link to the page instead.`;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -82,7 +84,7 @@ async function chat(request, env) {
       model: MODEL,
       reasoning_effort: 'none',
       stream: true,
-      max_completion_tokens: 300, // backstop for the ~80-word limit in the prompt
+      max_completion_tokens: 220, // backstop for the 80-word limit in the prompt
       messages: [
         { role: 'system', content: SYSTEM },
         ...messages.map((m) => ({
