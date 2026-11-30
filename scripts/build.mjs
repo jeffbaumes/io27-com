@@ -96,7 +96,7 @@ const posts = readdirSync(join(ROOT, 'content/posts'))
     return {
       slug, path: `/blog/${slug}`,
       title: data.title, description: data.description || '', date: isoDate(data.date), draft: !!data.draft,
-      source: content, html: markdown.parse(content), math: content.includes('$$'),
+      source: content, html: markdown.parse(content),
       minutes: Math.max(1, Math.round(content.split(/\s+/).length / 230)),
     };
   })
@@ -179,7 +179,7 @@ const THEME_SCRIPT = `<script>try{var t=localStorage.getItem('theme');if(t==='li
 // Applied right after the sidebar is parsed, so collapsed groups never flash open.
 const GROUPS_SCRIPT = `<script>try{var c=JSON.parse(localStorage.getItem('closedGroups')||'[]');document.querySelectorAll('.sb-group').forEach(function(d){if(c.indexOf(d.dataset.group)>=0)d.open=false})}catch(e){}</script>`;
 
-function layout({ path, title, heading = title, description = SITE.description, body, kind = 'page', math = false }) {
+function layout({ path, title, heading = title, description = SITE.description, body, kind = 'page' }) {
   const full = path === '/' ? SITE.name : `${title} · ${SITE.name}`;
   return `<!doctype html>
 <html lang="en">
@@ -201,7 +201,7 @@ function layout({ path, title, heading = title, description = SITE.description, 
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)}" href="/rss.xml">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=${BUILD}">
-${math ? '<link rel="stylesheet" href="/katex/katex.min.css" data-katex>' : ''}
+<link rel="stylesheet" href="/katex/katex.min.css">
 ${THEME_SCRIPT}
 <script type="module" src="/app.js?v=${BUILD}"></script>
 </head>
@@ -221,7 +221,7 @@ ${SIDEBAR}
 ${GROUPS_SCRIPT}
 <div class="scrim" data-sidebar-close></div>
 <div class="main">
-  <main id="page" class="page page-${kind}" data-kind="${kind}" data-title="${esc(heading)}"${math ? ' data-math' : ''}>
+  <main id="page" class="page page-${kind}" data-kind="${kind}" data-title="${esc(heading)}">
 ${body}
   </main>
   <form class="composer" id="composer" autocomplete="off">
@@ -276,7 +276,7 @@ function postPage(p) {
   const newer = posts[i - 1], older = posts[i + 1];
   const related = projects.filter((proj) => proj.posts.includes(p));
   return layout({
-    path: p.path, title: p.title, description: p.description, math: p.math, kind: 'post',
+    path: p.path, title: p.title, description: p.description, kind: 'post',
     body: `
 <article class="prose">
   <h1>${esc(p.title)}</h1>

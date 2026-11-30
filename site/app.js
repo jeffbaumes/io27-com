@@ -72,11 +72,6 @@ let lastPage = store.get('chatFrom', sessionStorage) || '/';
 function afterPage() {
   const page = $('#page');
   $('#topbar-title').textContent = page.dataset.title;
-  if (page.dataset.math && !$('link[data-katex]')) {
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/katex/katex.min.css' });
-    l.dataset.katex = '';
-    document.head.append(l);
-  }
   markCurrent();
   mountIslands(page);
   if (page.dataset.kind === 'chat') chat.mount(page);
