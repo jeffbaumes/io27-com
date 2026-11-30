@@ -6,8 +6,7 @@ This area is a place to organize some of my **hobby** work. If you want to be al
 you should probably check out my professional profile on [LinkedIn](https://linkedin.com/in/jeffbaumes)
 or my [employer's website](https://poly.cam). I'm not much for social media, but I do check in on
 LinkedIn from time to time and if you give me an interesting reason to connect I'll probably accept
-the invite. Professional collaborations are welcome through my employer's
-[contact form](https://www.kitware.com/contact/).
+the invite.
 
 I'm pretty well versed in web programming and data visualization.
 I also have a lot of experience in C++ and Python, and I've been known to dabble in other languages.
