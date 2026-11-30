@@ -3,7 +3,8 @@
 // src/knowledge.js, the site's text that the chat worker hands to the model. flint runs this before every
 // dev build and deploy (see flint.config.ts), so dist/ and src/knowledge.js are never edited by hand.
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
@@ -14,7 +15,24 @@ import * as esbuild from 'esbuild';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const write = (p, s) => { mkdirSync(dirname(join(OUT, p)), { recursive: true }); writeFileSync(join(OUT, p), s); };
+// Every output goes through write(), which skips files whose content is unchanged: `flint dev` watches the
+// project and rebuilds on any write, so rewriting identical files would rebuild forever. Files in dist/ that
+// this build didn't produce are deleted at the end.
+const written = new Set();
+function write(p, data) {
+  const file = join(OUT, p);
+  written.add(file);
+  const next = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  try { if (readFileSync(file).equals(next)) return; } catch { /* new file */ }
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, next);
+}
+function copy(from, to, keep = () => true) {
+  for (const e of readdirSync(join(ROOT, from), { withFileTypes: true })) {
+    if (e.isDirectory()) copy(join(from, e.name), join(to, e.name), keep);
+    else if (keep(e.name)) write(join(to, e.name), readFileSync(join(ROOT, from, e.name)));
+  }
+}
 
 const SITE = {
   name: 'Jeff Baumes',
@@ -144,16 +162,21 @@ function sidebar() {
   return `
 <aside class="sidebar" id="sidebar" aria-label="Site navigation">
   <nav class="sb-nav">
-    <a class="sb-item" href="/chat" data-new-chat>${icon('plus', 18)}<span class="sb-label">New chat</span></a>
+    <a class="sb-item" href="/chat">${icon('plus', 18)}<span class="sb-label">New chat</span></a>
     ${item('/', 'Home', 'home')}
   </nav>
   <div class="sb-scroll">
-    <details class="sb-group" data-group="posts" open>
+    <details class="sb-group" data-group="chats" id="sb-chats" open hidden>
+      <summary>${icon('chat-bubble-left-right', 14)}<span>Chats</span>${icon('chevron-down', 12, 'chev')}</summary>
+      <div id="sb-chat-list"></div>
+    </details>
+    <template id="sb-more-icon">${icon('ellipsis-horizontal', 16)}</template>
+    <details class="sb-group" data-group="posts">
       <summary>${icon('pencil', 14)}<span>Posts</span>${icon('chevron-down', 12, 'chev')}</summary>
       ${posts.map((p) => item(p.path, p.title)).join('')}
     </details>
     ${groups.map((g) => `
-    <details class="sb-group" data-group="${g.slug}" open>
+    <details class="sb-group" data-group="${g.slug}">
       <summary>${icon(g.icon, 14)}<span>${esc(g.name)}</span>${icon('chevron-down', 12, 'chev')}</summary>
       ${g.items.map((p) => item(p.path, p.title)).join('')}
     </details>`).join('')}
@@ -177,7 +200,25 @@ const SIDEBAR = sidebar();
 
 const THEME_SCRIPT = `<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('sidebar')==='closed')document.documentElement.classList.add('sb-closed')}catch(e){}</script>`;
 // Applied right after the sidebar is parsed, so collapsed groups never flash open.
-const GROUPS_SCRIPT = `<script>try{var c=JSON.parse(localStorage.getItem('closedGroups')||'[]');document.querySelectorAll('.sb-group').forEach(function(d){if(c.indexOf(d.dataset.group)>=0)d.open=false})}catch(e){}</script>`;
+// The Chats list lives only in this browser's localStorage ('chats', newest first, kept by site/app.js).
+// It's drawn here, inline, so the sidebar doesn't shift once app.js loads; app.js calls renderChatList()
+// again whenever chats change.
+const GROUPS_SCRIPT = `<script>
+window.renderChatList = function () {
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem('chats') || '[]'); } catch (e) {}
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var more = document.getElementById('sb-more-icon').innerHTML;
+  document.getElementById('sb-chats').hidden = !list.length;
+  document.getElementById('sb-chat-list').innerHTML = list.map(function (c) {
+    return '<div class="sb-chat"><a class="sb-item" href="/chat?c=' + encodeURIComponent(c.id) + '"><span class="sb-label">' + esc(c.title) + '</span></a>'
+      + '<button class="sb-more" type="button" aria-label="Chat options" aria-haspopup="menu" data-chat-menu="' + esc(c.id) + '">' + more + '</button></div>';
+  }).join('');
+};
+try { renderChatList(); } catch (e) {}
+// Groups start closed (Elsewhere open); 'sbGroups' remembers each one the visitor opened or closed.
+try { var g = JSON.parse(localStorage.getItem('sbGroups') || '{}'); document.querySelectorAll('.sb-group').forEach(function (d) { if (d.dataset.group in g) d.open = !!g[d.dataset.group]; }); } catch (e) {}
+</script>`;
 
 function layout({ path, title, heading = title, description = SITE.description, body, kind = 'page' }) {
   const full = path === '/' ? SITE.name : `${title} · ${SITE.name}`;
@@ -242,7 +283,18 @@ ${body}
 
 // ---------- pages ----------
 
-const BUILD = Date.now().toString(36);
+// The browser bundle and styles are built first, so pages can link them with a content hash for cache-busting.
+const bundle = await esbuild.build({
+  entryPoints: [join(ROOT, 'site/app.js')],
+  outfile: join(OUT, 'app.js'), write: false,
+  bundle: true, format: 'esm', minify: true, target: 'es2020',
+  jsx: 'automatic', jsxImportSource: 'preact',
+  loader: { '.svg': 'text' },
+  logLevel: 'warning',
+});
+const appJs = bundle.outputFiles[0].contents;
+const stylesCss = readFileSync(join(ROOT, 'site/styles.css'));
+const BUILD = createHash('sha256').update(appJs).update(stylesCss).digest('hex').slice(0, 10);
 
 const postRow = (p) => `
   <a class="row" href="${p.path}">
@@ -327,7 +379,7 @@ ${p.readmeHtml ? `
 
 function chatPage() {
   return layout({
-    path: '/chat', title: 'Chat', kind: 'chat',
+    path: '/chat', title: 'New chat', kind: 'chat',
     body: `
 <div class="chat-empty">
   <span class="chat-empty-icon">${icon('chat-bubble-left-right', 28)}</span>
@@ -351,15 +403,13 @@ function notFoundPage() {
 
 // ---------- write ----------
 
-// Write over dist/ in place and delete leftovers at the end (see removeStale). Deleting the whole folder
-// first crashes `flint dev`, which is watching it.
-const STARTED = Date.now() - 1000;
 mkdirSync(OUT, { recursive: true });
+// Only files go: removing folders under `flint dev`'s watcher crashes it.
 function removeStale(dir = OUT) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) removeStale(p);
-    else if (statSync(p).mtimeMs < STARTED) rmSync(p);
+    else if (!written.has(p)) rmSync(p);
   }
 }
 
@@ -377,24 +427,12 @@ const urls = ['/', ...posts.map((p) => p.path), ...projects.map((p) => p.path)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${SITE.url}${u}</loc></url>`).join('')}</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
-cpSync(join(ROOT, 'site/static'), OUT, { recursive: true });
-cpSync(join(ROOT, 'site/styles.css'), join(OUT, 'styles.css'));
-mkdirSync(join(OUT, 'fonts'), { recursive: true });
-for (const f of ['inter-latin-wght-normal.woff2', 'inter-latin-wght-italic.woff2']) {
-  cpSync(join(ROOT, 'node_modules/@fontsource-variable/inter/files', f), join(OUT, 'fonts', f));
-}
-mkdirSync(join(OUT, 'katex'), { recursive: true });
-cpSync(join(ROOT, 'node_modules/katex/dist/katex.min.css'), join(OUT, 'katex/katex.min.css'));
-cpSync(join(ROOT, 'node_modules/katex/dist/fonts'), join(OUT, 'katex/fonts'), { recursive: true, filter: (f) => !/\.(ttf|woff)$/.test(f) });
-
-await esbuild.build({
-  entryPoints: [join(ROOT, 'site/app.js')],
-  outfile: join(OUT, 'app.js'),
-  bundle: true, format: 'esm', minify: true, target: 'es2020',
-  jsx: 'automatic', jsxImportSource: 'preact',
-  loader: { '.svg': 'text' },
-  logLevel: 'warning',
-});
+copy('site/static', '');
+write('styles.css', stylesCss);
+write('app.js', Buffer.from(appJs));
+copy('node_modules/@fontsource-variable/inter/files', 'fonts', (f) => /^inter-latin-wght-(normal|italic)\.woff2$/.test(f));
+write('katex/katex.min.css', readFileSync(join(ROOT, 'node_modules/katex/dist/katex.min.css')));
+copy('node_modules/katex/dist/fonts', 'katex/fonts', (f) => f.endsWith('.woff2'));
 removeStale();
 
 // ---------- chat reference material ----------
@@ -418,6 +456,11 @@ const knowledge = [
     return lines.join('\n');
   }).join('\n\n')}`).join('\n\n')}`,
 ].join('\n\n---\n\n');
-writeFileSync(join(ROOT, 'src/knowledge.js'), `// Generated by scripts/build.mjs. Do not edit.\nexport const KNOWLEDGE = ${JSON.stringify(knowledge)};\n`);
+// Written only when it changes: flint dev watches src/ and rebuilds (restarting the worker) on every write.
+const knowledgeFile = join(ROOT, 'src/knowledge.js');
+const knowledgeSrc = `// Generated by scripts/build.mjs. Do not edit.\nexport const KNOWLEDGE = ${JSON.stringify(knowledge)};\n`;
+let oldKnowledge = '';
+try { oldKnowledge = readFileSync(knowledgeFile, 'utf8'); } catch { /* first build */ }
+if (oldKnowledge !== knowledgeSrc) writeFileSync(knowledgeFile, knowledgeSrc);
 
 console.log(`built ${posts.length} posts, ${projects.length} projects in ${groups.length} groups; chat reference ${Math.round(knowledge.length / 1000)}k chars`);

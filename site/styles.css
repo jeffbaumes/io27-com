@@ -451,4 +451,56 @@ html { scroll-padding-top: calc(var(--tb-h) + 12px); }
    (measured in rendered pixels), so icons next to text move up a pixel. Icon-only buttons stay centered. */
 .icon { translate: 0 -1px; }
 .meta .icon { translate: 0 -2px; } /* 16px icons beside 14px text need one more */
-.icon-btn .icon, .send-btn .icon, .row-icon .icon, .chat-empty-icon .icon, .empty > .icon { translate: none; }
+.icon-btn .icon, .send-btn .icon, .sb-more .icon, .row-icon .icon, .chat-empty-icon .icon, .empty > .icon { translate: none; }
+
+/* ---------- chats in the sidebar ---------- */
+
+.sb-chat { position: relative; }
+.sb-chat .sb-item { padding-right: 36px; }
+.sb-more {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+}
+.sb-chat:hover .sb-more, .sb-chat.menu-open .sb-more, .sb-more:focus-visible { opacity: 1; }
+.sb-chat:hover .sb-item, .sb-chat.menu-open .sb-item { background: var(--hover); }
+.sb-chat .sb-item[aria-current='page'] { background: var(--active); }
+.sb-more:hover, .sb-chat.menu-open .sb-more { color: var(--text); background: var(--active); }
+@media (hover: none) { .sb-more { opacity: 1; } }
+
+.menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 150px;
+  padding: 4px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.menu button:hover, .menu button:focus-visible { background: var(--hover); outline: none; }
