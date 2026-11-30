@@ -3,7 +3,7 @@
 // src/knowledge.js, the site's text that the chat worker hands to the model. flint runs this before every
 // dev build and deploy (see flint.config.ts), so dist/ and src/knowledge.js are never edited by hand.
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
@@ -143,15 +143,9 @@ function sidebar() {
     `<a class="sb-item" href="${href}">${ico ? icon(ico, 18) : ''}<span class="sb-label">${esc(label)}</span></a>`;
   return `
 <aside class="sidebar" id="sidebar" aria-label="Site navigation">
-  <div class="sb-head">
-    <a class="sb-brand" href="/">${esc(SITE.name)}</a>
-    <button class="icon-btn" type="button" data-sidebar-toggle title="Close sidebar" aria-label="Close sidebar">${icon('chevron-double-left', 18)}</button>
-  </div>
   <nav class="sb-nav">
-    <a class="sb-item" href="/chat" data-new-chat>${icon('pencil-square', 18)}<span class="sb-label">New chat</span></a>
+    <a class="sb-item" href="/chat" data-new-chat>${icon('plus', 18)}<span class="sb-label">New chat</span></a>
     ${item('/', 'Home', 'home')}
-    ${item('/blog', 'Writing', 'document-text')}
-    ${item('/projects', 'Projects', 'folder')}
   </nav>
   <div class="sb-scroll">
     <details class="sb-group" data-group="posts" open>
@@ -213,14 +207,20 @@ ${THEME_SCRIPT}
 </head>
 <body>
 <div class="shell">
+<header class="topbar">
+  <div class="tb-side">
+    <button class="icon-btn" type="button" data-sidebar-toggle aria-label="Toggle sidebar" title="Toggle sidebar">
+      <span class="tb-ico tb-close">${icon('chevron-double-left', 18)}</span>
+      <span class="tb-ico tb-open">${icon('chevron-double-right', 18)}</span>
+      <span class="tb-ico tb-menu">${icon('bars-3', 20)}</span>
+    </button>
+  </div>
+  <span class="topbar-title" id="topbar-title">${esc(heading)}</span>
+</header>
 ${SIDEBAR}
 ${GROUPS_SCRIPT}
 <div class="scrim" data-sidebar-close></div>
 <div class="main">
-  <header class="topbar">
-    <button class="icon-btn sb-open" type="button" data-sidebar-toggle title="Open sidebar" aria-label="Open sidebar">${icon('bars-3', 20)}</button>
-    <span class="topbar-title" id="topbar-title">${esc(heading)}</span>
-  </header>
   <main id="page" class="page page-${kind}" data-kind="${kind}" data-title="${esc(heading)}"${math ? ' data-math' : ''}>
 ${body}
   </main>
@@ -258,8 +258,8 @@ const projectRow = (p) => `
     <span class="row-meta">${p.language ? `<span class="chip">${esc(p.language)}</span>` : ''}</span>
   </a>`;
 
+// Posts and projects are listed only in the sidebar, so the home page is just the intro.
 function homePage() {
-  const recent = [...projects].sort((a, b) => b.pushed.localeCompare(a.pushed)).slice(0, 6);
   return layout({
     path: '/', title: SITE.name, heading: 'Home',
     body: `
@@ -267,29 +267,7 @@ function homePage() {
   <h1>${esc(SITE.name)}</h1>
   ${homeHtml}
 </article>
-<section class="section">
-  <h2 class="section-title">${icon('document-text', 18)}Writing <a class="section-more" href="/blog">All posts ${icon('arrow-right', 14)}</a></h2>
-  <div class="rows">${posts.map(postRow).join('')}</div>
-</section>
-<section class="section">
-  <h2 class="section-title">${icon('clock', 18)}Recently updated projects <a class="section-more" href="/projects">All projects ${icon('arrow-right', 14)}</a></h2>
-  <div class="rows">${recent.map(projectRow).join('')}</div>
-</section>
-<section class="section">
-  <h2 class="section-title">${icon('globe-alt', 18)}Elsewhere</h2>
-  <div class="link-buttons">${SITE.links.map((l) => `<a class="btn" href="${l.href}" target="_blank" rel="noopener">${icon(l.icon, 18)}${esc(l.label)}</a>`).join('')}</div>
-</section>
 <p class="disclaimer">${esc(SITE.disclaimer)}</p>`,
-  });
-}
-
-function blogPage() {
-  return layout({
-    path: '/blog', title: 'Writing',
-    body: `
-<header class="page-head"><h1>${icon('document-text', 28)}Writing</h1></header>
-<div class="rows">${posts.map(postRow).join('')}</div>
-<p class="page-foot"><a class="btn btn-quiet" href="/rss.xml">${icon('rss', 16)}RSS feed</a></p>`,
   });
 }
 
@@ -301,7 +279,6 @@ function postPage(p) {
     path: p.path, title: p.title, description: p.description, math: p.math, kind: 'post',
     body: `
 <article class="prose">
-  <a class="back" href="/blog">${icon('arrow-left', 16)}Writing</a>
   <h1>${esc(p.title)}</h1>
   <p class="meta">
     <span>${icon('calendar', 16)}${time(p.date, 'long')}</span>
@@ -315,19 +292,6 @@ ${related.length ? `<section class="section"><h2 class="section-title">${icon('f
   ${newer ? `<a class="pager-link next" href="${newer.path}"><span><small>Newer</small>${esc(newer.title)}</span>${icon('arrow-right', 16)}</a>` : '<span></span>'}
 </nav>
 <p class="disclaimer">${esc(SITE.disclaimer)}</p>`,
-  });
-}
-
-function projectsPage() {
-  return layout({
-    path: '/projects', title: 'Projects',
-    body: `
-<header class="page-head"><h1>${icon('folder', 28)}Projects</h1></header>
-${groups.map((g) => `
-<section class="section">
-  <h2 class="section-title">${icon(g.icon, 18)}${esc(g.name)} <span class="count">${g.items.length}</span></h2>
-  <div class="rows">${g.items.map(projectRow).join('')}</div>
-</section>`).join('')}`,
   });
 }
 
@@ -347,7 +311,6 @@ function projectPage(p) {
     path: p.path, title: p.title, description: p.description || p.title, kind: 'project',
     body: `
 <article class="prose">
-  <a class="back" href="/projects">${icon('arrow-left', 16)}Projects<span class="back-sep">/</span>${esc(p.group.name)}</a>
   <h1>${esc(p.title)}</h1>
   <p class="lede">${p.description ? esc(p.description) : todo('describe this project')}</p>
   <p class="meta">${facts}</p>
@@ -388,20 +351,29 @@ function notFoundPage() {
 
 // ---------- write ----------
 
-rmSync(OUT, { recursive: true, force: true });
+// Write over dist/ in place and delete leftovers at the end (see removeStale). Deleting the whole folder
+// first crashes `flint dev`, which is watching it.
+const STARTED = Date.now() - 1000;
 mkdirSync(OUT, { recursive: true });
+function removeStale(dir = OUT) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) removeStale(p);
+    else if (statSync(p).mtimeMs < STARTED) rmSync(p);
+  }
+}
 
 write('index.html', homePage());
-write('blog.html', blogPage());
 for (const p of posts) write(`blog/${p.slug}.html`, postPage(p));
-write('projects.html', projectsPage());
+// The old site had /blog and /projects index pages; the sidebar replaces them.
+write('_redirects', '/blog / 301\n/projects / 301\n');
 for (const p of projects) write(`projects/${p.slug}.html`, projectPage(p));
 write('chat.html', chatPage());
 write('404.html', notFoundPage());
 
 const rssItem = (p) => `<item><title>${esc(p.title)}</title><link>${SITE.url}${p.path}</link><guid>${SITE.url}${p.path}</guid><description>${esc(p.description)}</description><pubDate>${new Date(p.date + 'T12:00:00Z').toUTCString()}</pubDate></item>`;
 write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${esc(SITE.name)}</title><link>${SITE.url}</link><description>${esc(SITE.description)}</description>${posts.map(rssItem).join('')}</channel></rss>\n`);
-const urls = ['/', '/blog', '/projects', ...posts.map((p) => p.path), ...projects.map((p) => p.path)];
+const urls = ['/', ...posts.map((p) => p.path), ...projects.map((p) => p.path)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${SITE.url}${u}</loc></url>`).join('')}</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
@@ -423,13 +395,14 @@ await esbuild.build({
   loader: { '.svg': 'text' },
   logLevel: 'warning',
 });
+removeStale();
 
 // ---------- chat reference material ----------
 
 const README_CHARS = 1800;
 const knowledge = [
   `# About Jeff Baumes (from the home page, in his words)\n\n${read('content/home.md').trim()}\n\n${SITE.disclaimer}`,
-  `# Links\n\n${SITE.links.map((l) => `- ${l.label}: ${l.href}`).join('\n')}\n- This site: ${SITE.url} (home /, writing /blog, projects /projects)`,
+  `# Links\n\n${SITE.links.map((l) => `- ${l.label}: ${l.href}`).join('\n')}\n- This site: ${SITE.url} (home /; each post at /blog/<slug> and each project at /projects/<name>, all listed in the sidebar)`,
   `# Blog posts (written by Jeff)\n\n${posts.map((p) => `## ${p.title}\nPage: ${p.path}\nDate: ${fmtDate(p.date, 'long')}\nSummary: ${p.description}\n\n${plain(p.source)}`).join('\n\n')}`,
   `# Projects (Jeff's public GitHub repositories and other projects, grouped as on the site)\n\n${groups.map((g) => `## Group: ${g.name}\n\n${g.items.map((p) => {
     const lines = [`### ${p.title}`, `Page: ${p.path}`];

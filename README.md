@@ -32,7 +32,7 @@ Done:
 - The home page intro, the 4 published posts, and the old projects list (its descriptions override GitHub's in `projects.json`). The Covid-19 Observable notebook is an "extra" project
 - `WaterSimulation.vue` and `InteractiveFunction.vue` are now Preact islands (`site/islands/`). The simulation code is unchanged. Drawing now uses pointer events, so it works with touch, and it scales correctly when the canvas is shown smaller than full size
 - Math in "Ode to 27" is rendered with KaTeX at build time
-- URLs are unchanged: `/`, `/blog`, `/blog/<slug>`, `/projects`, `/rss.xml`
+- URLs are unchanged: `/`, `/blog/<slug>`, `/rss.xml`. `/blog` and `/projects` redirect home (posts and projects are listed in the sidebar only)
 
 Left out on purpose: the Blogster sample drafts (style guides, syntax highlighting, external link example), Font Awesome, Tailwind, Vue, and the blue color theme. The favicons were recolored to near-black.
 

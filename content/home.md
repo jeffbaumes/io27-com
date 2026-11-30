@@ -4,7 +4,7 @@ I create software in my day job, and my hobby is creating software. But when I r
 
 This area is a place to organize some of my **hobby** work. If you want to be all serious
 you should probably check out my professional profile on [LinkedIn](https://linkedin.com/in/jeffbaumes)
-or my [employer's website](https://kitware.com/). I'm not much for social media, but I do check in on
+or my [employer's website](https://poly.cam). I'm not much for social media, but I do check in on
 LinkedIn from time to time and if you give me an interesting reason to connect I'll probably accept
 the invite. Professional collaborations are welcome through my employer's
 [contact form](https://www.kitware.com/contact/).
