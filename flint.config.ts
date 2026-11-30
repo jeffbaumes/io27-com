@@ -9,6 +9,7 @@ export default defineConfig({
       notFoundHandling: "404-page",
       runWorkerFirst: ["/api/*"],
     },
+    domains: ["io27.com"],
     env: {
       DB: bindings.d1({ name: "io27" }),
       ASSETS: bindings.assets(),

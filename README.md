@@ -1,6 +1,6 @@
 # io27.com
 
-Jeff Baumes's personal site: a static site with a sidebar, plus a chat for asking about Jeff. Hosted on flint
+Jeff Baumes's personal site: a static site with a sidebar, plus a chat for asking about Jeff. Hosted on flint as the worker `io27`, at https://io27.com (and https://io27.flintapp.anb.codes).
 as the worker `io27`. Testing at https://io27.flintapp.anb.codes. The old Astro site (`~/code/io27`) still serves io27.com from Cloudflare Pages.
 
 ## Layout
@@ -36,8 +36,11 @@ Done:
 
 Left out on purpose: the Blogster sample drafts (style guides, syntax highlighting, external link example), Font Awesome, Tailwind, Vue, and the blue color theme. The favicons were recolored to near-black.
 
-To make this the real io27.com:
+io27.com moved to flint on 2026-11-29: the domain was removed from the Cloudflare Pages project `io27` and its
+`CNAME io27.com → io27.pages.dev` record deleted; `domains: ["io27.com"]` in `flint.config.ts` makes flint
+create and manage the root A record (unproxied, flint's own Let's Encrypt certificate).
 
-1. Add `domains: ["io27.com", "www.io27.com"]` to `flint.config.ts` and deploy. Read flint's docs (`flint docs search domains`) for the DNS records it expects
-2. In Cloudflare DNS for io27.com, point the apex at flint instead of the Pages project (and add `www`, which has no record today). Then remove the custom domain from the Pages project
-3. Check `/`, `/blog/water-simulation` and `/rss.xml` on io27.com, then archive `~/code/io27`
+Still to do, if wanted:
+
+- The old Pages project `io27` still exists and serves the Astro site at https://io27.pages.dev. Delete it (and archive `~/code/io27`) once you're happy
+- `www.io27.com` has no DNS record. Adding it means a `www` route plus a redirect to `io27.com`
