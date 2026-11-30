@@ -1,7 +1,6 @@
 # io27.com
 
 Jeff Baumes's personal site: a static site with a sidebar, plus a chat for asking about Jeff. Hosted on flint as the worker `io27`, at https://io27.com (and https://io27.flintapp.anb.codes).
-as the worker `io27`. Testing at https://io27.flintapp.anb.codes. The old Astro site (`~/code/io27`) still serves io27.com from Cloudflare Pages.
 
 ## Layout
 
