@@ -1,5 +1,31 @@
 [
   {
+    "name": "rh-insight",
+    "description": "Interactive views of the Lean 4 Riemann Hypothesis proof's import graph across its cleanup snapshots",
+    "language": "HTML",
+    "created": "2026-12-02",
+    "pushed": "2026-12-02",
+    "stars": 0,
+    "archived": false,
+    "homepage": "https://rh.io27.com",
+    "url": "https://github.com/jeffbaumes/rh-insight",
+    "branch": "main",
+    "readme": true
+  },
+  {
+    "name": "drive",
+    "description": "A private goals file that steers your Claude sessions, with their live status drawn right in the editor.",
+    "language": "TypeScript",
+    "created": "2026-12-01",
+    "pushed": "2026-12-01",
+    "stars": 0,
+    "archived": false,
+    "homepage": "",
+    "url": "https://github.com/jeffbaumes/drive",
+    "branch": "main",
+    "readme": true
+  },
+  {
     "name": "big-picture",
     "description": "A whole life on one printable calendar: one row per year, one square per week, edited through an MCP server.",
     "language": "JavaScript",

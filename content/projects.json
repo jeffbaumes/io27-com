@@ -34,6 +34,7 @@
       "name": "Data & visualization",
       "icon": "chart-bar",
       "items": [
+        "rh-insight",
         "big-picture",
         "jobs",
         "biblehistory",
