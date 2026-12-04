@@ -22,6 +22,7 @@
       "name": "AI & languages",
       "icon": "cpu-chip",
       "items": [
+        "greedy-superstring-bounds",
         "code-walk",
         "calm",
         "lean-c",
@@ -136,6 +137,10 @@
     "chat-tasks": {
       "title": "Chat Tasks",
       "description": "An LLM-powered web task manager using React, Material UI, Supabase, and Next.js which enables creating and modifying tasks with natural language."
+    },
+    "greedy-superstring-bounds": {
+      "title": "Greedy Superstring Bounds",
+      "description": "New worst-case lower bounds for the greedy shortest-superstring algorithm, and a Lean-checked proof that greedy is a 5/2-approximation outside one class of runs (Lean 4, Python, C++)."
     }
   },
   "extra": [

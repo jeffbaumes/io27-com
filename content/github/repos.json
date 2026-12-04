@@ -1,5 +1,31 @@
 [
   {
+    "name": "io27",
+    "description": "",
+    "language": "JavaScript",
+    "created": "2024-03-14",
+    "pushed": "2026-12-04",
+    "stars": 0,
+    "archived": false,
+    "homepage": "",
+    "url": "https://github.com/jeffbaumes/io27",
+    "branch": "main",
+    "readme": true
+  },
+  {
+    "name": "greedy-superstring-bounds",
+    "description": "Worst-case bounds for the greedy shortest-superstring algorithm: new fixed-length lower bounds and a Lean-checked 5/2 bound outside an open class",
+    "language": "Lean",
+    "created": "2026-12-04",
+    "pushed": "2026-12-04",
+    "stars": 0,
+    "archived": false,
+    "homepage": "",
+    "url": "https://github.com/jeffbaumes/greedy-superstring-bounds",
+    "branch": "main",
+    "readme": false
+  },
+  {
     "name": "rh-insight",
     "description": "Interactive views of the Lean 4 Riemann Hypothesis proof's import graph across its cleanup snapshots",
     "language": "HTML",
@@ -191,19 +217,6 @@
     "archived": false,
     "homepage": "",
     "url": "https://github.com/jeffbaumes/jobs",
-    "branch": "main",
-    "readme": true
-  },
-  {
-    "name": "io27",
-    "description": "",
-    "language": "JavaScript",
-    "created": "2024-03-14",
-    "pushed": "2025-12-01",
-    "stars": 0,
-    "archived": false,
-    "homepage": "",
-    "url": "https://github.com/jeffbaumes/io27",
     "branch": "main",
     "readme": true
   },
