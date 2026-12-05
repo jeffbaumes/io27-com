@@ -1,14 +1,14 @@
 [
   {
-    "name": "io27",
-    "description": "",
+    "name": "hero-extras",
+    "description": "563 extra outline icons drawn to the Heroicons 24px rules, plus a browser for them",
     "language": "JavaScript",
-    "created": "2024-03-14",
-    "pushed": "2026-12-04",
+    "created": "2026-12-05",
+    "pushed": "2026-12-05",
     "stars": 0,
     "archived": false,
-    "homepage": "",
-    "url": "https://github.com/jeffbaumes/io27",
+    "homepage": "https://hero-extras.io27.com",
+    "url": "https://github.com/jeffbaumes/hero-extras",
     "branch": "main",
     "readme": true
   },
@@ -24,6 +24,19 @@
     "url": "https://github.com/jeffbaumes/greedy-superstring-bounds",
     "branch": "main",
     "readme": false
+  },
+  {
+    "name": "io27",
+    "description": "",
+    "language": "JavaScript",
+    "created": "2024-03-14",
+    "pushed": "2026-12-04",
+    "stars": 0,
+    "archived": false,
+    "homepage": "",
+    "url": "https://github.com/jeffbaumes/io27",
+    "branch": "main",
+    "readme": true
   },
   {
     "name": "rh-insight",

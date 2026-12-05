@@ -93,6 +93,7 @@
       "name": "Tools & experiments",
       "icon": "wrench-screwdriver",
       "items": [
+        "hero-extras",
         "audit-logs",
         "choicekeeper-privacy",
         "io27",
