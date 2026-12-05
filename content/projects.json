@@ -85,6 +85,7 @@
       "name": "Sound & music",
       "icon": "musical-note",
       "items": [
+        "pianny",
         "livemusic",
         "rustysounds"
       ]
@@ -138,6 +139,9 @@
     "chat-tasks": {
       "title": "Chat Tasks",
       "description": "An LLM-powered web task manager using React, Material UI, Supabase, and Next.js which enables creating and modifying tasks with natural language."
+    },
+    "pianny": {
+      "description": "A physical-model grand piano in plain C: every sound is simulated from its strings, hammers, soundboard and pedals, with no samples."
     },
     "greedy-superstring-bounds": {
       "title": "Greedy Superstring Bounds",
